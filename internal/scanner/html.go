@@ -106,9 +106,11 @@ func discoverPluginsFromHTML(ctx context.Context, target string, cfg http.Config
 }
 
 var (
-	wpContentMarker = []byte("wp-content/")
-	pluginsPrefix   = []byte("wp-content/plugins/")
-	themesPrefix    = []byte("wp-content/themes/")
+	wpContentMarker      = []byte("wp-content")
+	pluginsPrefix        = []byte("wp-content/plugins/")
+	themesPrefix         = []byte("wp-content/themes/")
+	escapedPluginsPrefix = []byte(`wp-content\/plugins\/`)
+	escapedThemesPrefix  = []byte(`wp-content\/themes\/`)
 )
 
 // extractSlugFromPath finds prefix (e.g. "wp-content/plugins/") in val and extracts the slug after it.
@@ -122,9 +124,9 @@ func extractSlugFromPath(val, prefix []byte, dest map[string]struct{}) {
 			return
 		}
 		after := search[idx+len(prefix):]
-		// Extract slug up to next "/" or end of string
+		// Extract slug up to next "/" or "\" or end of string
 		slug := after
-		if end := bytes.IndexByte(after, '/'); end >= 0 {
+		if end := bytes.IndexAny(after, `/\`); end >= 0 {
 			slug = after[:end]
 		}
 		if isValidSlug(slug) {
@@ -137,7 +139,7 @@ func extractSlugFromPath(val, prefix []byte, dest map[string]struct{}) {
 
 // extractSlugsFrom scans one attribute value or text run for plugin and theme
 // locations. The single marker check up front is what makes it cheap: most of a
-// page mentions wp-content nowhere, and rejecting it once beats three separate
+// page mentions wp-content nowhere, and rejecting it once beats four separate
 // searches.
 func extractSlugsFrom(val []byte, pluginDest, themeDest map[string]struct{}) {
 	if !bytes.Contains(val, wpContentMarker) {
@@ -145,6 +147,8 @@ func extractSlugsFrom(val []byte, pluginDest, themeDest map[string]struct{}) {
 	}
 	extractSlugFromPath(val, pluginsPrefix, pluginDest)
 	extractSlugFromPath(val, themesPrefix, themeDest)
+	extractSlugFromPath(val, escapedPluginsPrefix, pluginDest)
+	extractSlugFromPath(val, escapedThemesPrefix, themeDest)
 }
 
 func extractSlugsFromReader(r io.Reader, pluginDest, themeDest map[string]struct{}) error {
