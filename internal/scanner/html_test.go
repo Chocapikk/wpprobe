@@ -102,6 +102,22 @@ func TestExtractSlugsFromReader(t *testing.T) {
 			</body></html>`,
 			wantSlugs: []string{"hidden-plugin"},
 		},
+		{
+			name: "Escaped plugin and theme paths in inline script JSON",
+			html: `<html><head>
+				<script id="theme-js-extra">var themeSettings = {"assetsUrl":"https:\/\/example.com\/wp-content\/themes\/flavor\/assets\/","ajaxUrl":"https:\/\/example.com\/wp-admin\/admin-ajax.php"};</script>
+				<script id="plugin-js-extra">var pluginData = {"iconUrl":"https:\/\/example.com\/wp-content\/plugins\/hidden-plugin\/img\/icon.svg"};</script>
+			</head><body></body></html>`,
+			wantSlugs:  []string{"hidden-plugin"},
+			wantThemes: []string{"flavor"},
+		},
+		{
+			name: "Malformed escaped paths",
+			html: `<html><body>
+				<script>var a = "wp-content\/plugins\/\/style.css"; var b = "wp-content\/themes\/";</script>
+			</body></html>`,
+			wantSlugs: []string{},
+		},
 	}
 
 	for _, tt := range tests {
