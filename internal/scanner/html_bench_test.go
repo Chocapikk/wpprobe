@@ -45,7 +45,7 @@ func BenchmarkIsValidSlug(b *testing.B) {
 	}
 }
 
-func BenchmarkExtractSlugFromPath(b *testing.B) {
+func BenchmarkExtractSlugsFrom(b *testing.B) {
 	vals := []string{
 		"https://example.com/wp-content/plugins/woocommerce/assets/style.css",
 		"https://example.com/wp-content/plugins/elementor/css/frontend.min.css",
@@ -59,7 +59,7 @@ func BenchmarkExtractSlugFromPath(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		dest := make(map[string]struct{})
 		for _, v := range vals {
-			extractSlugFromPath([]byte(v), []byte("wp-content/plugins/"), dest)
+			extractSlugsFrom([]byte(v), dest, dest)
 		}
 	}
 }
